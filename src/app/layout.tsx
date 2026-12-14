@@ -14,16 +14,19 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "es_CR",
-    url: "https://blacklinefitness.app",
+    // Relativo a metadataBase (APP_URL): la vista previa apunta al dominio real.
+    url: "/",
     siteName: "Blackline Fitness",
     title: "Blackline Fitness — Tu línea, tu fuerza",
     description: "Plataforma de entrenamiento personal para entrenadores y clientes en Costa Rica.",
     images: [
       {
-        url: "/og-image.png",
+        // JPG estático: WhatsApp y Facebook no muestran SVG en la vista previa.
+        url: "/og-image.jpg",
+        type: "image/jpeg",
         width: 1200,
         height: 630,
-        alt: "Blackline Fitness — Entrenamiento personal profesional",
+        alt: "Blackline Fitness — Fuerza, orden, escala. El sistema operativo del entrenador.",
       },
     ],
   },
@@ -31,7 +34,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Blackline Fitness — Tu línea, tu fuerza",
     description: "Plataforma de entrenamiento personal para Costa Rica.",
-    images: ["/og-image.png"],
+    images: ["/og-image.jpg"],
   },
   manifest: "/manifest.webmanifest",
   appleWebApp: {
