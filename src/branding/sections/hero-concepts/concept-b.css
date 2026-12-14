@@ -1,0 +1,677 @@
+/*
+ * Blackline Fitness — Hero Concept B: "Atleta en cuadro"
+ * Scoped to .branding-landing .hero-b*
+ * Tres versiones: móvil (<768px) | escritorio (≥768px) | PC animado (≥1024px + hover)
+ *
+ * v2 — correcciones visuales:
+ *   1. Móvil: columna única, panel debajo del fold
+ *   2. Móvil: vídeo no carga en primer paint (IO conservador)
+ *   3. Desktop: tamaños reducidos a 1366×768 con media max-height
+ *   4. Desktop: fade superior del panel oculta el nav
+ *   5. HUD: nombre + stats en zona superior del panel (no colisiona con CTA)
+ */
+
+/* ═══════════════════════════════════════════════════════════
+   SECCIÓN RAÍZ (base = escritorio default, luego override móvil)
+   ═══════════════════════════════════════════════════════════ */
+
+.branding-landing .hero-b {
+  position: relative;
+  min-height: 100svh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 7rem 1.5rem 4rem;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   FONDO: grid de líneas
+   ═══════════════════════════════════════════════════════════ */
+
+.branding-landing .hero-b__bg-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 80px 80px;
+  mask-image: radial-gradient(ellipse 60% 70% at 28% 65%, #000 15%, transparent 65%);
+  -webkit-mask-image: radial-gradient(ellipse 60% 70% at 28% 65%, #000 15%, transparent 65%);
+  opacity: 0.4;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   COLUMNA IZQUIERDA: tipografía + contenido
+   ═══════════════════════════════════════════════════════════ */
+
+.branding-landing .hero-b__left {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+/* ─── Título ──────────────────────────────────────────────── */
+
+.branding-landing .hero-b__title {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(4rem, 15vw, 16rem);
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  margin: 0 0 2.5rem;
+  will-change: transform;
+}
+
+.branding-landing .hero-b__title-line {
+  display: block;
+  /* Sin esto cada renglón hereda el alto del font-size base del h1 (15vw) aunque
+     la palabra sea más chica, y el título empuja el CTA fuera del primer pantallazo. */
+  line-height: 0;
+}
+
+.branding-landing .hero-b__title-word {
+  display: inline-block;
+  line-height: 0.86;
+  opacity: 0;
+  animation: hero-b-rise 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+.branding-landing .hero-b__title-line:nth-child(1) .hero-b__title-word { animation-delay: 0.1s; }
+.branding-landing .hero-b__title-line:nth-child(2) .hero-b__title-word { animation-delay: 0.25s; }
+.branding-landing .hero-b__title-line:nth-child(3) .hero-b__title-word { animation-delay: 0.42s; }
+
+@keyframes hero-b-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.branding-landing .hero-b__title-word--outline {
+  -webkit-text-stroke: 1.5px var(--ink);
+  color: transparent;
+}
+
+.branding-landing .hero-b__title-word--blue {
+  color: var(--blue);
+  text-shadow:
+    0 0 50px rgba(58, 139, 255, 0.45),
+    0 0 110px rgba(58, 139, 255, 0.18);
+}
+
+/* ─── Bloque inferior: lede + label + CTA ─────────────────── */
+
+/* Base: 3 columnas en escritorio */
+.branding-landing .hero-b__bottom {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 1.5rem;
+  align-items: end;
+}
+
+.branding-landing .hero-b__lede {
+  max-width: 36ch;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--ink-dim);
+  opacity: 0;
+  animation: hero-b-fade-up 1s 0.85s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+.branding-landing .hero-b__lede strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.branding-landing .hero-b__concept-label {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  text-align: center;
+  align-self: end;
+  justify-self: center;
+}
+
+.branding-landing .hero-b__cta-row {
+  display: flex;
+  gap: 0.75rem;
+  align-self: end;
+  justify-self: end;
+  opacity: 0;
+  animation: hero-b-fade-up 1s 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+@keyframes hero-b-fade-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   PANEL DE VÍDEO (base = escritorio absoluto; override en móvil)
+   ═══════════════════════════════════════════════════════════ */
+
+.branding-landing .hero-b__panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 50%;
+  height: 100%;
+  overflow: hidden;
+  flex-shrink: 0;
+  z-index: 3;
+}
+
+/* Poster estático */
+.branding-landing .hero-b__poster {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 60% 40%, rgba(58, 139, 255, 0.12) 0%, transparent 65%),
+    linear-gradient(145deg, #0a1a3a 0%, #060d1f 50%, #030508 100%);
+  z-index: 1;
+}
+
+.branding-landing .hero-b__poster::after {
+  content: 'BL';
+  position: absolute;
+  bottom: 1rem;
+  right: 1.5rem;
+  font-family: var(--display);
+  font-size: clamp(5rem, 12vw, 10rem);
+  color: rgba(58, 139, 255, 0.07);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Vídeo */
+.branding-landing .hero-b__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: 2;
+  filter: grayscale(0.55) contrast(1.12) brightness(0.82);
+  mix-blend-mode: luminosity;
+}
+
+/* Tratamiento cinematográfico: viñeta + tinte azul + líneas de escaneo */
+.branding-landing .hero-b__film-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 55% 50%, transparent 30%, rgba(5, 5, 5, 0.72) 100%);
+}
+
+.branding-landing .hero-b__film-overlay::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    160deg,
+    rgba(10, 26, 58, 0.45) 0%,
+    rgba(5, 5, 5, 0.1) 50%,
+    rgba(10, 26, 58, 0.5) 100%
+  );
+}
+
+.branding-landing .hero-b__film-overlay::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.028) 2px,
+    rgba(0, 0, 0, 0.028) 4px
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   HUD DE TELEMETRÍA
+   oculto en móvil; en escritorio vive en la ZONA SUPERIOR del panel
+   (lejos del área del CTA que queda en la parte baja izquierda)
+   ═══════════════════════════════════════════════════════════ */
+
+.branding-landing .hero-b__hud {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  display: none;
+  font-family: var(--mono);
+  color: rgba(244, 244, 245, 0.88);
+}
+
+/* ─── Escuadras de visor (4 esquinas) ────────────────────── */
+
+.branding-landing .hero-b__corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+}
+.branding-landing .hero-b__corner--tl {
+  top: 1.25rem; left: 1.25rem;
+  border-top: 1.5px solid var(--blue);
+  border-left: 1.5px solid var(--blue);
+}
+.branding-landing .hero-b__corner--tr {
+  top: 1.25rem; right: 1.25rem;
+  border-top: 1.5px solid var(--blue);
+  border-right: 1.5px solid var(--blue);
+}
+.branding-landing .hero-b__corner--bl {
+  bottom: 1.25rem; left: 1.25rem;
+  border-bottom: 1.5px solid var(--blue);
+  border-left: 1.5px solid var(--blue);
+}
+.branding-landing .hero-b__corner--br {
+  bottom: 1.25rem; right: 1.25rem;
+  border-bottom: 1.5px solid var(--blue);
+  border-right: 1.5px solid var(--blue);
+}
+
+/* ─── Barra superior: REC + timecode ─────────────────────── */
+
+.branding-landing .hero-b__hud-top {
+  position: absolute;
+  top: 1.4rem;
+  left: 2.5rem;
+  right: 2.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.6rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.branding-landing .hero-b__rec {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: rgba(244, 244, 245, 0.95);
+}
+
+.branding-landing .hero-b__rec-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff3b3b;
+  box-shadow: 0 0 8px #ff3b3b;
+  flex-shrink: 0;
+  animation: hero-b-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes hero-b-pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.18; }
+}
+
+.branding-landing .hero-b__tc {
+  color: rgba(244, 244, 245, 0.55);
+  letter-spacing: 0.12em;
+}
+
+.branding-landing .hero-b__tc-time {
+  font-variant-numeric: tabular-nums;
+  color: rgba(244, 244, 245, 0.85);
+}
+
+/* ─── Nombre del ejercicio — zona SUPERIOR del panel ────── */
+/*
+  FIX 5: Movido de bottom:4.2rem a top:38%+translateY(-50%)
+  → queda centrado en la mitad superior del panel, lejos del CTA
+*/
+
+.branding-landing .hero-b__exercise-name {
+  position: absolute;
+  left: 2.5rem;
+  right: 2.5rem;
+  top: 42%;
+  transform: translateY(-50%);
+  font-family: var(--display);
+  font-size: clamp(1.4rem, 3vw, 2.2rem);
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  line-height: 1;
+  text-shadow: 0 2px 16px rgba(5, 5, 5, 0.9), 0 0 40px rgba(58, 139, 255, 0.3);
+  animation: hero-b-name-enter 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes hero-b-name-enter {
+  from { opacity: 0; transform: translateY(calc(-50% + 8px)); }
+  to   { opacity: 1; transform: translateY(-50%); }
+}
+
+/* ─── Stats — justo debajo del nombre ─────────────────────── */
+/*
+  FIX 5: Movido de bottom:1.5rem a top:calc(42% + 2.5rem)
+  → nunca toca la zona del CTA
+*/
+
+.branding-landing .hero-b__hud-bottom {
+  position: absolute;
+  left: 2.5rem;
+  right: 2.5rem;
+  top: calc(42% + 2.5rem);
+  bottom: auto;
+  display: flex;
+  gap: 1.5rem;
+  align-items: flex-start;
+  border-top: 1px solid rgba(58, 139, 255, 0.25);
+  padding-top: 0.6rem;
+}
+
+.branding-landing .hero-b__stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.branding-landing .hero-b__stat-label {
+  font-size: 0.52rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(244, 244, 245, 0.42);
+}
+
+.branding-landing .hero-b__stat-value {
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: rgba(244, 244, 245, 0.92);
+  line-height: 1;
+}
+
+.branding-landing .hero-b__stat-value--live {
+  color: var(--blue-hot);
+  text-shadow: 0 0 12px rgba(106, 169, 255, 0.5);
+}
+
+/* ─── Badge de categoría — debajo de REC/TC ─────────────── */
+/*
+  FIX 5: Reposicionado a top:2.75rem (justo debajo de la barra REC/TC)
+  en vez de bottom:4.6rem donde chocaba con el CTA
+*/
+
+.branding-landing .hero-b__cat-badge {
+  display: none;
+  position: absolute;
+  top: 2.75rem;
+  right: 2.5rem;
+  font-family: var(--mono);
+  font-size: 0.52rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--blue);
+  border: 1px solid rgba(58, 139, 255, 0.35);
+  padding: 0.25rem 0.55rem;
+  animation: hero-b-name-enter 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  background: rgba(10, 26, 58, 0.5);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MÓVIL (max-width: 767px)
+   FIX 1: columna única, lede ancho, sin label
+   FIX 2: panel debajo del fold (IO conservador en TSX)
+   ═══════════════════════════════════════════════════════════ */
+
+@media (max-width: 767px) {
+  /* Contenido al inicio (top-down), sección se extiende para el panel */
+  .branding-landing .hero-b {
+    justify-content: flex-start;
+    /* Sección = 1 viewport (contenido) + panel debajo + margen */
+    min-height: calc(100svh + 60vw + 3rem);
+    padding-top: 7rem;
+    padding-bottom: 3rem;
+  }
+
+  /* FIX 2: Panel fuera del viewport inicial → requiere scroll real */
+  .branding-landing .hero-b__panel {
+    position: absolute;
+    top: 100svh;        /* empieza justo al borde del primer viewport */
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: 60vw;
+    min-height: 180px;
+    margin-top: 0;
+    clip-path: none;    /* sin diagonal en móvil */
+  }
+
+  /* FIX 1a: fondo del bloque → columna única */
+  .branding-landing .hero-b__bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    align-items: flex-start;
+  }
+
+  /* FIX 1b: lede a ancho completo */
+  .branding-landing .hero-b__lede {
+    max-width: none;
+  }
+
+  /* FIX 1c: ocultar el label "/ 02 Concepto" en móvil */
+  .branding-landing .hero-b__concept-label {
+    display: none;
+  }
+
+  /* FIX 1d: CTA a la izquierda, sin grid alignment */
+  .branding-landing .hero-b__cta-row {
+    justify-self: auto;
+    align-self: auto;
+  }
+
+  /* Título más grande en móvil (ocupa el ancho disponible) */
+  .branding-landing .hero-b__title {
+    font-size: clamp(3.5rem, 15vw, 8rem);
+    margin-bottom: 2rem;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ESCRITORIO (≥768px)
+   FIX 4: fade superior del panel para que el nav lea limpio
+   FIX 3: tamaños de título para caber en 1366×768
+   ═══════════════════════════════════════════════════════════ */
+
+@media (min-width: 768px) {
+  .branding-landing .hero-b {
+    padding: 10rem 1.5rem 5rem;
+  }
+
+  /* Panel: overlay absoluto mitad derecha con borde diagonal */
+  .branding-landing .hero-b__panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 50%;
+    height: 100%;
+    margin-top: 0;
+    clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  /* FIX 4: Fade superior del panel → nav fijo queda sobre fondo oscuro */
+  .branding-landing .hero-b__panel::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 190px;    /* un poco más del nav (~120px) + espacio de respiro */
+    background: linear-gradient(to bottom, var(--bg) 0%, transparent 100%);
+    z-index: 5;       /* por encima del HUD (z:4) */
+    pointer-events: none;
+  }
+
+  /* HUD y badge visibles en escritorio */
+  .branding-landing .hero-b__hud {
+    display: block;
+  }
+  .branding-landing .hero-b__cat-badge {
+    display: block;
+  }
+
+  /* Columna izquierda: overflow visible para ESCALA */
+  .branding-landing .hero-b__left {
+    max-width: 58%;
+  }
+
+  /* FIX 3: Tamaños escalonados para caber en 1366×768 */
+  .branding-landing .hero-b__title-line:nth-child(1) .hero-b__title-word {
+    font-size: clamp(3.5rem, 9vw, 12rem);
+  }
+  .branding-landing .hero-b__title-line:nth-child(2) .hero-b__title-word {
+    font-size: clamp(4rem, 11vw, 14rem);
+  }
+  .branding-landing .hero-b__title-word--blue {
+    font-size: clamp(4.5rem, 16vw, 22rem);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   DESKTOP AMPLIO (≥1024px)
+   ESCALA claramente desborda hacia el panel de vídeo
+   ═══════════════════════════════════════════════════════════ */
+
+@media (min-width: 1024px) {
+  .branding-landing .hero-b {
+    padding: 10rem clamp(1.5rem, 5vw, 5rem) 5rem;
+  }
+  .branding-landing .hero-b__left {
+    max-width: 55%;
+  }
+  .branding-landing .hero-b__title-line:nth-child(1) .hero-b__title-word {
+    font-size: clamp(4rem, 9.5vw, 13rem);
+  }
+  .branding-landing .hero-b__title-line:nth-child(2) .hero-b__title-word {
+    font-size: clamp(4.5rem, 12vw, 16rem);
+  }
+  /* ESCALA: más grande → ~200px de overflow en viewports anchos */
+  .branding-landing .hero-b__title-word--blue {
+    font-size: clamp(5rem, 20vw, 26rem);
+  }
+  .branding-landing .hero-b__bottom {
+    gap: 2rem;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   FIX 3 — COMPACTAR EN ALTURA CORTA (ej. 1366×768)
+   Aplica cuando el viewport es amplio pero bajo (laptops 768px de alto)
+   ═══════════════════════════════════════════════════════════ */
+
+@media (min-width: 768px) and (max-height: 820px) {
+  .branding-landing .hero-b {
+    padding-bottom: 2.5rem;
+  }
+  .branding-landing .hero-b__title {
+    margin-bottom: 1.5rem;
+  }
+  .branding-landing .hero-b__title-line:nth-child(1) .hero-b__title-word {
+    font-size: clamp(3rem, 7.5vw, 9rem);
+  }
+  .branding-landing .hero-b__title-line:nth-child(2) .hero-b__title-word {
+    font-size: clamp(3rem, 9vw, 11rem);
+  }
+  .branding-landing .hero-b__title-word--blue {
+    font-size: clamp(4rem, 15vw, 18rem);
+  }
+  .branding-landing .hero-b__lede {
+    font-size: 0.85rem;
+  }
+  .branding-landing .hero-b__bottom {
+    gap: 1rem;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   PC ANIMADO (≥1024px + hover real = no tablet táctil)
+   ═══════════════════════════════════════════════════════════ */
+
+@media (hover: hover) and (min-width: 1024px) {
+  .branding-landing .hero-b__corner {
+    transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s;
+  }
+  .branding-landing .hero-b__panel:hover .hero-b__corner--tl {
+    transform: translate(-4px, -4px);
+  }
+  .branding-landing .hero-b__panel:hover .hero-b__corner--tr {
+    transform: translate(4px, -4px);
+  }
+  .branding-landing .hero-b__panel:hover .hero-b__corner--bl {
+    transform: translate(-4px, 4px);
+  }
+  .branding-landing .hero-b__panel:hover .hero-b__corner--br {
+    transform: translate(4px, 4px);
+  }
+
+  /* Parallax sutil del nombre del ejercicio — combina translateY(-50%) del base */
+  .branding-landing .hero-b__exercise-name {
+    transform: translateY(calc(-50% + calc((var(--my, 0.5) - 0.5) * -5px)))
+               translateX(calc((var(--mx, 0.5) - 0.5) * -8px));
+    transition: transform 0.6s cubic-bezier(0.2, 0.6, 0.2, 1);
+  }
+
+  /* Foco de luz que sigue el puntero */
+  .branding-landing .hero-b__film-overlay::before {
+    background:
+      radial-gradient(
+        ellipse 55% 55% at calc(var(--mx, 0.5) * 100%) calc(var(--my, 0.5) * 100%),
+        rgba(58, 139, 255, 0.14) 0%,
+        transparent 70%
+      ),
+      linear-gradient(
+        160deg,
+        rgba(10, 26, 58, 0.4) 0%,
+        rgba(5, 5, 5, 0.1) 50%,
+        rgba(10, 26, 58, 0.45) 100%
+      );
+    transition: background 0.4s ease;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   PREFERS-REDUCED-MOTION
+   ═══════════════════════════════════════════════════════════ */
+
+@media (prefers-reduced-motion: reduce) {
+  .branding-landing .hero-b__title-word,
+  .branding-landing .hero-b__lede,
+  .branding-landing .hero-b__cta-row {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .branding-landing .hero-b__video {
+    display: none;
+  }
+  .branding-landing .hero-b__hud,
+  .branding-landing .hero-b__cat-badge {
+    display: none !important;
+  }
+  .branding-landing .hero-b__rec-dot {
+    animation: none;
+    opacity: 1;
+  }
+  .branding-landing .hero-b__exercise-name {
+    animation: none;
+    opacity: 1;
+    transform: translateY(-50%);
+  }
+  .branding-landing .hero-b__poster {
+    background: linear-gradient(145deg, #0c1e40 0%, #07101f 50%, #030508 100%);
+  }
+}
