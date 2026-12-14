@@ -244,7 +244,9 @@
 
 .branding-landing .hero-b__hud {
   position: absolute;
-  inset: 0;
+  /* El panel lleva un corte diagonal (clip-path 12% arriba → 0 abajo): el HUD
+     arranca después del corte para que "SERIES" y el nombre no queden mochos. */
+  inset: 0 0 0 12%;
   z-index: 4;
   pointer-events: none;
   display: none;
